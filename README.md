@@ -9,6 +9,8 @@
 
 ![VigilRT Captioned Demo — White-Box vLLM Telemetry, Conformal E-Process, and Tier-3 MCP Interlock](assets/vigilrt_demo.gif)
 
+> **Full 720p H.264 Captioned Demo Video:** [`assets/vigilrt_demo.mp4`](assets/vigilrt_demo.mp4) (`1280×720`, 36s walkthrough — ready to download for LinkedIn / job applications)
+
 ---
 
 ## Core Technical Architecture
