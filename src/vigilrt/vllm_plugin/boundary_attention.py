@@ -8,7 +8,8 @@ post-RoPE keys K_{1:N} with GQA head expansion (32 Q heads / 8 KV heads = 4:1).
 from __future__ import annotations
 
 import math
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
 
 import numpy as np
 

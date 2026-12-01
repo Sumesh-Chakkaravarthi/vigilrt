@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -64,10 +65,8 @@ class VigilRTHookManager:
 
     def detach(self) -> None:
         for h in self._handles:
-            try:
+            with contextlib.suppress(Exception):
                 h.remove()
-            except Exception:
-                pass
         self._handles.clear()
 
     def set_steering_strength(self, tau: float, mode_idx: int = 0) -> None:

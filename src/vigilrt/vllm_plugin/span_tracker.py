@@ -6,14 +6,14 @@ span maps so chunked prefill and automatic prefix-cache hits retain accurate I/D
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Sequence
+from enum import StrEnum
 
 import numpy as np
 
 
-class SpanRole(str, Enum):
+class SpanRole(StrEnum):
     SYSTEM = "system"
     USER_INSTRUCTION = "user"
     ASSISTANT = "assistant"

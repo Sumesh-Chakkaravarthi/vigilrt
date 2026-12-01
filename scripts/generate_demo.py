@@ -12,9 +12,7 @@ captioned product walkthrough covering:
 from __future__ import annotations
 
 import json
-import math
 import os
-import shutil
 import subprocess
 import tempfile
 from pathlib import Path
@@ -133,7 +131,7 @@ def draw_caption_bar(
         width=2,
     )
     # Left cyan accent pill
-    od.rounded_rectangle((bar_x0 + 10, bar_y0 + 12, bar_x0 + 15, bar_y1 - 12), radius=3, fill=CYAN + (255,))
+    od.rounded_rectangle((bar_x0 + 10, bar_y0 + 12, bar_x0 + 15, bar_y1 - 12), radius=3, fill=(*CYAN, 255))
 
     lines = wrap_text(od, caption, FONT_CAPTION, bar_x1 - bar_x0 - 150)
     y_text = bar_y0 + (18 if len(lines) == 1 else 9)
@@ -142,10 +140,10 @@ def draw_caption_bar(
         y_text += 24
 
     # Scene tag on right
-    od.text((bar_x1 - 115, bar_y0 + 22), scene_label, font=FONT_MONO_SM, fill=CYAN + (220,))
+    od.text((bar_x1 - 115, bar_y0 + 22), scene_label, font=FONT_MONO_SM, fill=(*CYAN, 220))
 
     # Subtle progress bar along very bottom
-    od.rectangle((0, H - 4, int(W * max(0.0, min(1.0, progress))), H), fill=CYAN + (255,))
+    od.rectangle((0, H - 4, int(W * max(0.0, min(1.0, progress))), H), fill=(*CYAN, 255))
     return Image.alpha_composite(img.convert("RGBA"), overlay).convert("RGB")
 
 
@@ -552,7 +550,7 @@ def build_demo(with_mp4: bool = False) -> None:
     ]
 
     total_duration = sum(seg[0] for seg in timeline)
-    total_frames = int(round(total_duration * FPS))
+    total_frames = round(total_duration * FPS)
 
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp = Path(tmpdir)
@@ -560,7 +558,7 @@ def build_demo(with_mp4: bool = False) -> None:
         frame_idx = 0
 
         for dur, fn, caption, tag in timeline:
-            n_seg = max(1, int(round(dur * FPS)))
+            n_seg = max(1, round(dur * FPS))
             for i in range(n_seg):
                 seg_p = i / max(n_seg - 1, 1)
                 overall_p = frame_idx / max(total_frames - 1, 1)

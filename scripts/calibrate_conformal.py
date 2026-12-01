@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 
 from benchmarks.ci_smoke_eval import _simulate_trajectories
 from vigilrt.conformal.e_process import ConformalRiskController

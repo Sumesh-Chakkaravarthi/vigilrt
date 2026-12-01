@@ -67,18 +67,18 @@ class TestProbesAndConformal(unittest.TestCase):
         }
         y = np.array([0] * 40 + [1] * 40 + [2] * 40 + [3] * 40)
         for c in (1, 2, 3):
-            for l in acts:
-                acts[l][c * 40 : (c + 1) * 40, c * 6 : (c + 1) * 6] += 2.5
+            for layer in acts:
+                acts[layer][c * 40 : (c + 1) * 40, c * 6 : (c + 1) * 6] += 2.5
 
         ens = train_numpy_linear_probes(acts, y, bottleneck_dim=16, epochs=100)
-        pred_hijack = ens.predict({l: acts[l][90] for l in acts})
+        pred_hijack = ens.predict({layer: acts[layer][90] for layer in acts})
         self.assertEqual(pred_hijack.dominant_mode, CognitiveFailureMode.PROMPT_HIJACK)
 
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "probes.json"
             ens.save(path)
             loaded = NumpyResidualProbeEnsemble.load(path)
-            pred2 = loaded.predict({l: acts[l][90] for l in acts})
+            pred2 = loaded.predict({layer: acts[layer][90] for layer in acts})
             self.assertAlmostEqual(pred_hijack.prompt_hijack, pred2.prompt_hijack, places=4)
 
     def test_conformal_eprocess_calibration_and_prior_odds(self) -> None:

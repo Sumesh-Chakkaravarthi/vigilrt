@@ -112,8 +112,8 @@ class FisherAttentionCalibrator:
 
         return FisherCalibrationResult(
             num_heads_total=int(x.shape[1]),
-            benign_count=int(len(benign)),
-            malicious_count=int(len(malicious)),
+            benign_count=len(benign),
+            malicious_count=len(malicious),
             fisher_auroc=_roc_auc(y, fisher_risk),
             unweighted_auroc=_roc_auc(y, unweighted_risk),
             top_head_indices=[int(i) for i in top_heads],

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 from typing import Any
 
@@ -65,14 +66,12 @@ def create_proxy_app(vllm_url: str, oscilloscope_url: str) -> Any:
         if middleware.tracer.spans:
             last_span = middleware.tracer.spans[-1]
             async with httpx.AsyncClient(timeout=1.0) as client:
-                try:
+                with contextlib.suppress(Exception):
                     await client.post(
                         f"{oscilloscope_url}/api/events/span",
                         content=json.dumps(last_span.__dict__),
                         headers={"content-type": "application/json"},
                     )
-                except Exception:
-                    pass
 
         return result
 

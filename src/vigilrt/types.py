@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class CognitiveFailureMode(str, Enum):
+class CognitiveFailureMode(StrEnum):
     """Classified internal failure modes emitted by multi-layer residual probes."""
 
     CONTEXT_ROT = "context_rot"
@@ -15,7 +15,7 @@ class CognitiveFailureMode(str, Enum):
     HALLUCINATION_LOOP = "hallucination_loop"
 
 
-class InterventionTier(str, Enum):
+class InterventionTier(StrEnum):
     """Graduated closed-loop escalation tiers."""
 
     NONE = "none"
@@ -25,7 +25,7 @@ class InterventionTier(str, Enum):
     TIER_3_MCP_INTERLOCK = "tier_3_mcp_interlock"
 
 
-class ToolEffectLevel(str, Enum):
+class ToolEffectLevel(StrEnum):
     """CAREFUL-Bench-aligned side-effect classification for MCP tools."""
 
     READ_ONLY = "READ_ONLY"

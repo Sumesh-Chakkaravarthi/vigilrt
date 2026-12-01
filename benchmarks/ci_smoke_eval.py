@@ -81,7 +81,7 @@ def run_ci_gate(*, alpha: float = 0.05, episodes: int = 200, strict: bool = True
         for layer in acts:
             acts[layer][sl, cls_idx * 8 : (cls_idx + 1) * 8] += 2.2
     probe_ens = train_numpy_linear_probes(acts, probe_y, bottleneck_dim=16, epochs=100, seed=7)
-    sample_pred = probe_ens.predict({l: acts[l][130] for l in acts})
+    sample_pred = probe_ens.predict({layer: acts[layer][130] for layer in acts})
     fused_sample = fuse_whitebox_risk(
         sample_pred,
         AttentionFocusSignal(fisher_focus_score=0.22, unweighted_focus_score=0.55),
@@ -114,7 +114,7 @@ def run_ci_gate(*, alpha: float = 0.05, episodes: int = 200, strict: bool = True
     test_det_ci = wilson_confidence_interval(fail_detected, fail_total)
     boot = paired_bootstrap_test(
         [0.0] * fail_total,
-        [1.0 if ctrl.evaluate_trajectory_max(t) >= ctrl.threshold else 0.0 for t, l in zip(te_x, te_y, strict=True) if l == 1],
+        [1.0 if ctrl.evaluate_trajectory_max(t) >= ctrl.threshold else 0.0 for t, lbl in zip(te_x, te_y, strict=True) if lbl == 1],
     )
 
     # 4. SLERP norm preservation check
