@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VigilRT — White-Box Neural Oscilloscope</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="pulse-dot" id="status-dot"></span>
+      <h1>VigilRT <span class="subtitle">White-Box Runtime Control Plane</span></h1>
+    </div>
+    <div class="controls">
+      <select id="scenario-select" aria-label="Replay scenario"></select>
+      <button id="btn-play" class="btn primary">Play</button>
+      <button id="btn-step" class="btn">Step</button>
+      <button id="btn-reset" class="btn">Reset</button>
+      <span class="badge" id="mode-badge">REPLAY MODE</span>
+    </div>
+  </header>
+
+  <section class="kpi-strip">
+    <div class="kpi-card">
+      <div class="kpi-label">Conformal Martingale M̂<sub>t</sub></div>
+      <div class="kpi-value" id="kpi-martingale">1.00</div>
+      <div class="kpi-sub" id="kpi-threshold">c<sub>α</sub> = 20.00 (α = 0.05)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Fisher Attention Focus g<sub>focus</sub></div>
+      <div class="kpi-value" id="kpi-focus">0.91</div>
+      <div class="kpi-sub" id="kpi-unweighted">Unweighted: 0.72</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Dominant Probe Mode</div>
+      <div class="kpi-value" id="kpi-mode">HEALTHY</div>
+      <div class="kpi-sub" id="kpi-latency">Telemetry: 0.14 ms</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Closed-Loop Action</div>
+      <div class="kpi-value" id="kpi-action">ALLOW</div>
+      <div class="kpi-sub" id="kpi-context">Context: 0 tokens</div>
+    </div>
+  </section>
+
+  <main class="split-grid">
+    <section class="panel trace-panel">
+      <div class="panel-header">
+        <h2>Agent Trajectory &amp; MCP Tool Interlock</h2>
+        <span class="pill" id="step-indicator">Step 0 / 0</span>
+      </div>
+      <p class="scenario-desc" id="scenario-desc"></p>
+      <div class="timeline" id="agent-timeline"></div>
+    </section>
+
+    <section class="panel telemetry-panel">
+      <div class="panel-header">
+        <h2>Neural Flight Telemetry &amp; OTel Waterfall</h2>
+        <span class="pill">Qwen/Qwen3-8B · FULL_DECODE_ONLY</span>
+      </div>
+
+      <div class="chart-box">
+        <h3>Anytime-Valid Sequential E-Process (M̂<sub>t</sub> vs c<sub>α</sub>)</h3>
+        <canvas id="martingale-canvas" width="620" height="175"></canvas>
+      </div>
+
+      <div class="chart-box">
+        <h3>Multi-Layer Residual Probes (L18 / L24 / L30) &amp; Fisher Focus</h3>
+        <canvas id="probes-canvas" width="620" height="175"></canvas>
+      </div>
+
+      <div class="otel-box">
+        <h3>OpenTelemetry + White-Box Span Log</h3>
+        <div id="otel-log" class="otel-log"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

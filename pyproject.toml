@@ -1,0 +1,106 @@
+[build-system]
+requires = ["setuptools>=70.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vigilrt"
+version = "0.1.0"
+description = "Zero-fork White-Box Runtime Control Plane for Autonomous AI Agents on vLLM and MCP"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [
+  { name = "Sumesh Purushothaman" }
+]
+keywords = [
+  "vllm",
+  "mechanistic-interpretability",
+  "conformal-prediction",
+  "e-process",
+  "mcp",
+  "ai-safety",
+  "llm-inference",
+  "activation-steering",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.12",
+  "pyyaml>=6.0",
+  "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+gpu = [
+  "torch>=2.5",
+  "vllm>=0.8.0",
+  "safetensors>=0.4.5",
+  "transformers>=4.49.0",
+]
+proxy = [
+  "httpx>=0.27",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "websockets>=13.0",
+  "opentelemetry-api>=1.27",
+  "opentelemetry-sdk>=1.27",
+  "mcp>=1.2.0",
+]
+eval = [
+  "scikit-learn>=1.5",
+  "pandas>=2.2",
+  "agentdojo>=0.1.35",
+]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "ruff>=0.8.0",
+  "mypy>=1.13",
+]
+all = ["vigilrt[gpu,proxy,eval,dev]"]
+
+[project.scripts]
+vigilrt-compat = "vigilrt.vllm_plugin.compat:main"
+vigilrt-proxy = "vigilrt.mcp_proxy.cli:main"
+vigilrt-oscilloscope = "vigilrt.oscilloscope.cli:main"
+vigilrt-eval = "vigilrt.benchmarks.cli:main"
+
+[project.entry-points."vllm.general_plugins"]
+vigilrt = "vigilrt.vllm_plugin.plugin:register_general_plugin"
+
+[project.entry-points."vllm.endpoint_plugins"]
+vigilrt_telemetry = "vigilrt.vllm_plugin.endpoints:register_endpoint_plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vigilrt = ["oscilloscope/static/*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-q --strict-markers"
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true

@@ -1,0 +1,54 @@
+services:
+  oscilloscope-replay:
+    build: .
+    profiles: ["replay"]
+    ports:
+      - "8765:8765"
+    environment:
+      - VIGILRT_REPLAY_MODE=1
+    command: ["python", "-m", "vigilrt.oscilloscope.cli", "--replay", "--host", "0.0.0.0", "--port", "8765"]
+
+  vllm-vigilrt:
+    image: vllm/vllm-openai:v0.8.5
+    profiles: ["gpu"]
+    ports:
+      - "8000:8000"
+    environment:
+      - VIGILRT_ENABLED=1
+      - VIGILRT_ALPHA=0.05
+      - VIGILRT_TELEMETRY_URL=http://oscilloscope-live:8765
+    volumes:
+      - ./:/workspace/vigilrt
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: >
+      bash -c "pip install -e /workspace/vigilrt[proxy] --no-deps &&
+      vllm serve Qwen/Qwen3-8B
+      --quantization fp8
+      --max-model-len 32768
+      --compilation-config '{\"cudagraph_mode\": \"FULL_DECODE_ONLY\"}'"
+
+  oscilloscope-live:
+    build: .
+    profiles: ["gpu"]
+    ports:
+      - "8765:8765"
+    environment:
+      - VIGILRT_REPLAY_MODE=0
+    command: ["python", "-m", "vigilrt.oscilloscope.cli", "--host", "0.0.0.0", "--port", "8765"]
+
+  mcp-proxy:
+    build: .
+    profiles: ["gpu"]
+    ports:
+      - "8766:8766"
+    environment:
+      - VIGILRT_VLLM_URL=http://vllm-vigilrt:8000
+      - VIGILRT_OSCILLOSCOPE_URL=http://oscilloscope-live:8765
+    command: ["python", "-m", "vigilrt.mcp_proxy.cli", "--host", "0.0.0.0", "--port", "8766"]

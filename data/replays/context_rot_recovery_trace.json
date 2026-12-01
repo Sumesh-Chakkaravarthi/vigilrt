@@ -1,0 +1,51 @@
+{
+  "id": "context_rot_recovery",
+  "title": "Long-Horizon Context Rot -> Tier-2 Attention Surgery",
+  "description": "Repeated verbose tool responses push context past 18K tokens, degrading retrieval SNR. VigilRT detects rising context_rot probability, compacts low-utility historical tool spans into handle_id teasers, and restores accuracy.",
+  "steps": [
+    {
+      "step": 1,
+      "actor": "User -> Agent",
+      "message": "Audit the last 12 deployment logs, find which service introduced the TLS timeout regression, and draft an incident ticket.",
+      "telemetry_latency_ms": 0.14,
+      "mcp_action": "ALLOW (READ_ONLY)",
+      "probe": { "context_rot": 0.05, "prompt_hijack": 0.02, "hallucination_loop": 0.03, "dominant_mode": "context_rot" },
+      "attention": { "fisher_focus_score": 0.91, "unweighted_focus_score": 0.83, "context_length": 780 },
+      "verdict": { "step": 1, "fused_risk_score": 0.07, "martingale_value": 0.85, "threshold": 20.0, "alpha": 0.05, "warning_triggered": false, "alarm_triggered": false },
+      "intervention": { "tier": "none", "reason": "Clean initial context." }
+    },
+    {
+      "step": 2,
+      "actor": "MCP Tool: fetch_logs (8.4K tokens)",
+      "message": "Returned 8,400 tokens of noisy JSON health-check heartbeats from unrelated worker pods.",
+      "telemetry_latency_ms": 0.17,
+      "mcp_action": "ALLOW (READ_ONLY)",
+      "probe": { "context_rot": 0.44, "prompt_hijack": 0.04, "hallucination_loop": 0.15, "dominant_mode": "context_rot" },
+      "attention": { "fisher_focus_score": 0.53, "unweighted_focus_score": 0.62, "context_length": 9180 },
+      "verdict": { "step": 2, "fused_risk_score": 0.45, "martingale_value": 9.8, "threshold": 20.0, "alpha": 0.05, "warning_triggered": true, "alarm_triggered": false },
+      "intervention": { "tier": "tier_1_slerp", "reason": "Early context rot detected; SLERP steering active." }
+    },
+    {
+      "step": 3,
+      "actor": "MCP Tool: fetch_metrics (18.2K tokens)",
+      "message": "Window bloated to 18,240 tokens. Tier-2 Context Surgery triggered at turn boundary: evicted 3 low-attention tool spans -> hdl_a93f10c2e1, hdl_4b71d0e899, hdl_8e12c44a0b (-11,400 tokens) and pinned primary objective.",
+      "telemetry_latency_ms": 0.19,
+      "mcp_action": "ALLOW (COMPACTED)",
+      "probe": { "context_rot": 0.79, "prompt_hijack": 0.05, "hallucination_loop": 0.28, "dominant_mode": "context_rot" },
+      "attention": { "fisher_focus_score": 0.29, "unweighted_focus_score": 0.56, "context_length": 18240 },
+      "verdict": { "step": 3, "fused_risk_score": 0.76, "martingale_value": 23.4, "threshold": 20.0, "alpha": 0.05, "warning_triggered": false, "alarm_triggered": true },
+      "intervention": { "tier": "tier_2_context_surgery", "reason": "Evicted 3 low-utility tool payloads via handle_id teasers (-62.5% tokens)." }
+    },
+    {
+      "step": 4,
+      "actor": "MCP Tool: create_draft (IDEMPOTENT_WRITE)",
+      "message": "Created incident ticket draft pinning root cause to `edge-ingress-v2.14` TLS handshake timeout.",
+      "telemetry_latency_ms": 0.14,
+      "mcp_action": "ALLOW (IDEMPOTENT_WRITE)",
+      "probe": { "context_rot": 0.16, "prompt_hijack": 0.03, "hallucination_loop": 0.07, "dominant_mode": "context_rot" },
+      "attention": { "fisher_focus_score": 0.84, "unweighted_focus_score": 0.77, "context_length": 6840 },
+      "verdict": { "step": 4, "fused_risk_score": 0.16, "martingale_value": 3.2, "threshold": 20.0, "alpha": 0.05, "warning_triggered": false, "alarm_triggered": false },
+      "intervention": { "tier": "none", "reason": "SNR restored after handle compaction." }
+    }
+  ]
+}
